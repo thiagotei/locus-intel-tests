@@ -1,0 +1,34 @@
+cc = getenv("ICELOCUS_CC", "gcc");
+
+Search {
+	prebuildcmd = "";
+	measureorig = False;
+	buildcmd = "make CC="+cc+" clean crr35.opt";
+	#runcmd = "OMP_PLACES=cores OMP_PROC_BIND=close OMP_NUM_THREADS=10 ./crr35.opt";
+	runcmd = "./crr35.opt";
+}
+
+CodeReg crr35loop {
+#CodeReg matmul {
+#CodeReg matmulOld {
+        #tileI = poweroftwo(2 .. 128); #128
+        tileI = poweroftwo(4 .. 16); #128
+	#tileK = 128; #poweroftwo(2 .. 512); #128
+	tileJ = poweroftwo(2 .. 256); #128
+	#tileJ = 256; #poweroftwo(2 .. 512); #256
+	Pips.Tiling(loop="0", factor=[tileI, tileJ]);
+#	Pips.Tiling(loop="0", factor=[tileI, tileK, tileJ]);
+#	tileI_2 = 8;
+#	tileK_2 = 8;
+#	tileJ_2 = 128;
+#	Pips.Tiling(loop="0.0.0.0", factor=[tileI_2, tileK_2, tileJ_2]);
+#	Pips.HorizontalUnrolling(loop="0.0.0.0", factor=4);
+#	unrj = poweroftwo(2 .. 32);
+#	*Pips.Unroll(loop="0.0.0.0.0.0", factor=unrj);
+#	OpenMP.OMPFor(loop="0.0",schedule="static", chunk=1, clauses="private(i,i_t,j,j_t)");
+#	sche = enum("static","dynamic");
+#	chu = integer(1 .. 32);
+#	OpenMP.OMPFor(loop="0", schedule=sche, chunk=chu, clauses="private(i_t, k_t, j_t,i_t_t, k_t_t ,j_t_t, i, k,j)") OR 
+#	OpenMP.OMPFor(loop="0", clauses="private(i_t, k_t, j_t,i_t_t, k_t_t ,j_t_t, i, k,j)"); 
+
+}

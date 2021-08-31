@@ -1,0 +1,67 @@
+#include <inttypes.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <pips_runtime.h>
+
+//extern int i;
+//extern int j;
+//extern double data[1400 + 0][1200 + 0];
+int i = 0;
+int j = 0;
+int k = 0;
+double data[1400 + 0][1200 + 0];
+double data_1[1400 + 0][1400 + 0];
+double data_2[1400 + 0][1400 + 0];
+
+#define maxTest 3
+#define matSize 1400
+double mysecond(void);
+
+void loop()
+{
+  int __i_0__ = i;
+  int __j_1__ = j;
+  
+#pragma scop
+{
+#pragma @ICE loop=crr35loop	
+    for (__i_0__ = 0; __i_0__ <= 1399; __i_0__ += 4) {
+      for (__j_1__ = 0; __j_1__ <= 1199; __j_1__ += 1) {
+        data[__i_0__][__j_1__] = ((double )(__i_0__ * __j_1__)) / ((double )1200) + ((double )__i_0__);
+        data[__i_0__ + 1][__j_1__] = ((double )((__i_0__ + 1) * __j_1__)) / ((double )1200) + ((double )(__i_0__ + 1));
+        data[__i_0__ + 2][__j_1__] = ((double )((__i_0__ + 2) * __j_1__)) / ((double )1200) + ((double )(__i_0__ + 2));
+        data[__i_0__ + 3][__j_1__] = ((double )((__i_0__ + 3) * __j_1__)) / ((double )1200) + ((double )(__i_0__ + 3));
+      }
+    }
+  }
+  
+#pragma endscop
+  i = __i_0__;
+  j = __j_1__;
+
+i = j = k = 0;  
+#pragma @ICE loop=matmul
+    for (i=0; i<matSize; i++)
+       for (k=0; k<matSize; k++)
+           for (j=0; j<matSize; j++) 
+              data[i][j] = data[i][j] +  data_1[i][k] * data_2[k][j];
+}
+
+int main(int argc, char *argv[])
+{
+    double tStart, tEnd, tLoop, rate, t;
+    int tests;
+
+    tLoop = 1.0e10;
+    for (tests=0; tests<maxTest; tests++) {
+    	tStart = mysecond();
+	loop();
+	tEnd = mysecond();
+	t = tEnd - tStart;
+	if (t < tLoop) tLoop = t;
+     }
+
+    printf("Time        = %7.5lf ms | ", tLoop * 1.0e3);
+    rate = (2.0 * 1399) * (1199 / tLoop);
+    printf("Rate        = %.2e MFLOP/s\n", rate * 1.0e-6);
+}
